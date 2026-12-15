@@ -9,7 +9,11 @@ export interface JobContext {
   notes: string[];
   count(key: string, n?: number): void;
   note(msg: string): void;
+  /** Milliseconds left before the job should stop starting new work (Vercel kills it at 300 s). */
+  timeLeftMs(): number;
 }
+
+const JOB_BUDGET_MS = 270_000;
 
 export interface JobResult {
   status: "ok" | "error" | "skipped";
@@ -23,6 +27,7 @@ export interface JobResult {
  */
 export async function runJob(job: string, lockName: string, leaseSeconds: number, fn: (ctx: JobContext) => Promise<string>): Promise<JobResult> {
   const holder = randomUUID();
+  const startedAt = Date.now();
   const run = must(await db().from("runs").insert({ job }).select("id").single(), "starting run");
   const counts: Record<string, number> = {};
   const notes: string[] = [];
@@ -32,6 +37,7 @@ export async function runJob(job: string, lockName: string, leaseSeconds: number
     notes,
     count: (k, n = 1) => { counts[k] = (counts[k] ?? 0) + n; },
     note: (m) => { notes.push(m); },
+    timeLeftMs: () => JOB_BUDGET_MS - (Date.now() - startedAt),
   };
 
   const got = must(await db().rpc("acquire_lock", { p_name: lockName, p_holder: holder, p_seconds: leaseSeconds }), "taking lock");

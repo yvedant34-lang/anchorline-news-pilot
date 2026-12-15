@@ -17,6 +17,8 @@ async function logCall(model: string, purpose: string, tin: number, tout: number
   await db().from("ai_calls").insert({ model, purpose, tokens_in: tin, tokens_out: tout, cost_usd: costUsd(model, tin, tout), latency_ms: latency, ok, error: error?.slice(0, 500) });
 }
 
+const GEMINI_TIMEOUT_MS = 25_000;
+
 async function generateJson<T>(purpose: string, models: string[], system: string, user: string, schema: z.ZodType<T>): Promise<T> {
   let lastErr = "";
   for (const model of models) {
@@ -33,6 +35,8 @@ async function generateJson<T>(purpose: string, models: string[], system: string
             responseJsonSchema: z.toJSONSchema(schema),
             temperature: 0.2,
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+            // A slow model must not use up the job's time; on timeout we move to the fallback model.
+            abortSignal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
           },
         });
         const u = res.usageMetadata ?? {};
@@ -49,7 +53,7 @@ async function generateJson<T>(purpose: string, models: string[], system: string
         lastErr = e instanceof Error ? e.message : String(e);
         await logCall(model, purpose, 0, 0, Date.now() - t0, false, lastErr);
         // Overloaded or missing model: move to the fallback model instead of retrying.
-        if (/503|UNAVAILABLE|overloaded|high demand|404|NOT_FOUND/i.test(lastErr)) break;
+        if (/503|UNAVAILABLE|overloaded|high demand|404|NOT_FOUND|abort|timeout|timed out/i.test(lastErr)) break;
         if (/429|RESOURCE_EXHAUSTED/i.test(lastErr)) throw new Error(`Gemini rate limit reached (${purpose}). Remaining items wait for the next cycle.`);
       }
     }

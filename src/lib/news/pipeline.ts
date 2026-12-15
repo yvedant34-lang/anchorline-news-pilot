@@ -146,6 +146,7 @@ export async function evaluate(rules: Rules, rulesVersion: number, minScore: num
   // 1. triage in batches
   const triaged = new Map<number, Awaited<ReturnType<typeof triage>>[number]>();
   for (let i = 0; i < pending.length; i += MODELS.triageBatchSize) {
+    if (ctx.timeLeftMs() < 150_000) break; // untriaged clusters stay 'new' for the next cycle
     const batch = pending.slice(i, i + MODELS.triageBatchSize);
     try {
       const res = await triage(batch.map((c) => ({ id: c.id, symbol: c.symbol, source: sourceLabel(c.source_id), headline: c.news_items.headline, text: c.news_items.content || c.news_items.summary || "" })));
@@ -185,8 +186,10 @@ export async function evaluate(rules: Rules, rulesVersion: number, minScore: num
   // 2. decide the most trusted first, within the per-cycle budget
   toDecide.sort((a, b) => (trust[b.c.source_id] ?? 0) - (trust[a.c.source_id] ?? 0));
   let budget = MODELS.maxDecisionsPerCycle;
+  let stop = false;
   for (const { c, t } of toDecide) {
-    if (budget-- <= 0) {
+    // Defer (back to 'new') when the budget is spent, time is short, or the model just failed.
+    if (stop || budget-- <= 0 || ctx.timeLeftMs() < 100_000) {
       must(await db().from("news_clusters").update({ status: "new" }).eq("id", c.id), "deferring cluster");
       continue;
     }
@@ -197,7 +200,8 @@ export async function evaluate(rules: Rules, rulesVersion: number, minScore: num
     } catch (e) {
       ctx.note((e as Error).message);
       must(await db().from("news_clusters").update({ status: "new" }).eq("id", c.id), "deferring cluster");
-      break;
+      stop = true;
+      continue;
     }
     ctx.count("decided");
     const st = trust[c.source_id] ?? 0.5;
@@ -224,6 +228,10 @@ export async function evaluate(rules: Rules, rulesVersion: number, minScore: num
   // 3. exit reviews for held stocks with bad news
   const exitReviews = [];
   for (const { c, t } of exitCandidates) {
+    if (ctx.timeLeftMs() < 60_000) {
+      must(await db().from("news_clusters").update({ status: "new" }).eq("id", c.id), "deferring exit review");
+      continue;
+    }
     try {
       const text = await primaryText(c, ctx);
       const d = await decide({ symbol: c.symbol, company: universeBySymbol.get(c.symbol)?.name ?? c.symbol, source: sourceLabel(c.source_id), headline: c.news_items.headline, publishedEt: etString(new Date(c.news_items.published_at)), text, purpose: "exit_review" });
@@ -236,6 +244,7 @@ export async function evaluate(rules: Rules, rulesVersion: number, minScore: num
       exitReviews.push({ symbol: c.symbol, decision: d, url: c.news_items.url, headline: c.news_items.headline });
     } catch (e) {
       ctx.note((e as Error).message);
+      must(await db().from("news_clusters").update({ status: "new" }).eq("id", c.id), "deferring exit review");
     }
   }
   return { exitReviews };
