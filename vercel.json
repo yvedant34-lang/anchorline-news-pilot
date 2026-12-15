@@ -1,0 +1,4 @@
+{
+  "regions": ["iad1"],
+  "functions": { "src/app/api/jobs/[job]/route.ts": { "maxDuration": 300 } }
+}

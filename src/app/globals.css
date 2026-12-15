@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-porcelain: #F3F6F8;
+  --color-ink: #0E1A26;
+  --color-slate: #526173;
+  --color-mist: #DCE3E9;
+  --color-teal: #0F766E;
+  --color-teal-wash: #CCEDE8;
+  --color-bench: #8A96A3;
+  --color-gain: #177A43;
+  --color-loss: #B3261E;
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { background: var(--color-porcelain); color: var(--color-ink); }
+.num { font-variant-numeric: tabular-nums; }
