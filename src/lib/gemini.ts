@@ -19,9 +19,15 @@ async function logCall(model: string, purpose: string, tin: number, tout: number
 
 const GEMINI_TIMEOUT_MS = 25_000;
 
+// A model that just timed out or was overloaded is skipped for 10 minutes (per warm instance),
+// so each decision does not wait 25 s for it again. The last model in the list is always tried.
+const COOLDOWN_MS = 10 * 60_000;
+const coolingUntil = new Map<string, number>();
+
 async function generateJson<T>(purpose: string, models: string[], system: string, user: string, schema: z.ZodType<T>): Promise<T> {
   let lastErr = "";
-  for (const model of models) {
+  for (const [i, model] of models.entries()) {
+    if (i < models.length - 1 && (coolingUntil.get(model) ?? 0) > Date.now()) continue;
     // One retry per model when the output fails validation.
     for (let attempt = 0; attempt < 2; attempt++) {
       const t0 = Date.now();
@@ -53,7 +59,11 @@ async function generateJson<T>(purpose: string, models: string[], system: string
         lastErr = e instanceof Error ? e.message : String(e);
         await logCall(model, purpose, 0, 0, Date.now() - t0, false, lastErr);
         // Overloaded or missing model: move to the fallback model instead of retrying.
-        if (/503|UNAVAILABLE|overloaded|high demand|404|NOT_FOUND|abort|timeout|timed out/i.test(lastErr)) break;
+        if (/503|UNAVAILABLE|overloaded|high demand|abort|timeout|timed out/i.test(lastErr)) {
+          coolingUntil.set(model, Date.now() + COOLDOWN_MS);
+          break;
+        }
+        if (/404|NOT_FOUND/i.test(lastErr)) break;
         if (/429|RESOURCE_EXHAUSTED/i.test(lastErr)) throw new Error(`Gemini rate limit reached (${purpose}). Remaining items wait for the next cycle.`);
       }
     }
