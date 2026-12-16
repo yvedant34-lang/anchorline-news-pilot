@@ -61,6 +61,11 @@ async function generateJson<T>(purpose: string, models: string[], system: string
         // Overloaded or missing model: move to the fallback model instead of retrying.
         if (/503|UNAVAILABLE|overloaded|high demand|abort|timeout|timed out/i.test(lastErr)) {
           coolingUntil.set(model, Date.now() + COOLDOWN_MS);
+          // Last model in the list: wait briefly and try it once more before giving up.
+          if (i === models.length - 1 && attempt === 0) {
+            await new Promise((r) => setTimeout(r, 3000));
+            continue;
+          }
           break;
         }
         if (/404|NOT_FOUND/i.test(lastErr)) break;
@@ -101,7 +106,7 @@ export async function triage(items: { id: number; symbol: string; source: string
   const user = items
     .map((i) => `<news id="${i.id}" symbol="${i.symbol}" source="${i.source}">\nHeadline: ${i.headline}\n${i.text.slice(0, 1500)}\n</news>`)
     .join("\n\n");
-  const out = await generateJson("triage", [MODELS.triage], system, user, z.object({ items: z.array(TriageItem) }));
+  const out = await generateJson("triage", [MODELS.triage, MODELS.decision], system, user, z.object({ items: z.array(TriageItem) }));
   return out.items;
 }
 
