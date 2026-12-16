@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { ViewNav } from "@/components/ViewNav";
-import { loadDashboard, loadFamilies } from "@/lib/dashboard";
+import { chartData, loadDashboard, loadFamilies } from "@/lib/dashboard";
+import { PerfChart } from "@/components/PerfChart";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
             <div><p className="label">Since the pilot began</p><p className={`stat mt-2 ${ret >= 0 ? "text-gain" : "text-loss"}`}>{signed(ret)}</p><p className="text-[15px] text-silver">S&amp;P 500 over the same time {signed(d.spyPct)}</p></div>
             <div><p className="label">Trades</p><p className="stat mt-2">{closed.length}</p><p className="text-[15px] text-silver">completed, {open.length} held now</p></div>
           </div>
+          <div className="card mt-16"><PerfChart {...chartData(d)} height={220} /></div>
           <h2 className="mt-24">Why the money moved</h2>
           {d.trades.length === 0 ? (
             <p className="mt-6 max-w-[640px] text-[18px] text-silver">No trades yet. The system buys only when a specific piece of company news points up, and sells within three trading days. This page updates every 30 seconds.</p>

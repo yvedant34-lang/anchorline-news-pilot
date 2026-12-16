@@ -1,6 +1,7 @@
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { ViewNav } from "@/components/ViewNav";
-import { loadDashboard } from "@/lib/dashboard";
+import { chartData, loadDashboard } from "@/lib/dashboard";
+import { PerfChart } from "@/components/PerfChart";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,7 @@ export default async function AnandPage() {
             <div key={k}><p className="label">{k}</p><p className={`stat mt-2 ${cls ?? ""}`}>{v}</p><p className="text-[15px] text-silver">{s}</p></div>
           ))}
         </div>
+        <div className="card mt-[120px]"><PerfChart {...chartData(d)} /></div>
         <h2 className="mt-24">Risk limits in force</h2>
         <p className="mt-6 max-w-[760px] text-[18px] text-silver">
           Paper account only, no margin, no short selling. At most {r.max_position_pct}% in one stock, {r.sector_cap_pct}% in one sector, at least {r.cash_reserve_pct}% cash. Each trade has a {r.stop_loss_pct}% stop and a {r.take_profit_pct}% target and is sold within {r.max_hold_days} trading days. New buying pauses after a {r.daily_pause_pct}% loss in a day; everything is sold if the portfolio falls {r.kill_switch_pct}% below $100,000.{d.cfg.kill_switch ? " The kill switch has fired." : ""}

@@ -72,3 +72,19 @@ export async function loadDashboard() {
 export async function loadFamilies() {
   return must(await db().from("families").select("id, name, share_pct, contact_first_name").order("share_pct", { ascending: false }), "reading families") as { id: number; name: string; share_pct: number; contact_first_name: string }[];
 }
+
+/** Chart series: % change since the first snapshot for the portfolio and SPY, plus trade marks. */
+export function chartData(d: Awaited<ReturnType<typeof loadDashboard>>) {
+  const first = d.equity[0];
+  const spy0 = d.equity.find((e) => e.spy_price)?.spy_price;
+  const points = d.equity.map((e) => ({
+    t: Date.parse(e.taken_at),
+    pf: first ? (Number(e.equity) / d.startEquity - 1) * 100 : 0,
+    spy: e.spy_price && spy0 ? (Number(e.spy_price) / Number(spy0) - 1) * 100 : null,
+  }));
+  const marks = d.trades.flatMap((t) => [
+    ...(t.entry_at ? [{ t: Date.parse(t.entry_at), symbol: t.symbol, kind: "entry" as const }] : []),
+    ...(t.exit_at ? [{ t: Date.parse(t.exit_at), symbol: t.symbol, kind: "exit" as const }] : []),
+  ]);
+  return { points, marks };
+}

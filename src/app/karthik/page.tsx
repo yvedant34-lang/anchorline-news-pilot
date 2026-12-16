@@ -1,5 +1,6 @@
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { loadDashboard } from "@/lib/dashboard";
+import { chartData, loadDashboard } from "@/lib/dashboard";
+import { PerfChart } from "@/components/PerfChart";
 import { ViewNav } from "@/components/ViewNav";
 import { LimitRadar, type Axis } from "@/components/LimitRadar";
 import { MAIL, RULE_BOUNDS, env as appEnv } from "@/config";
@@ -121,6 +122,10 @@ export default async function KarthikPage() {
         {d.cfg.kill_switch && <p className="mt-2 text-[15px] text-loss">Kill switch is on: all positions were closed and trading has stopped.</p>}
         {d.cfg.pace_note && d.cfg.pace_stage > 0 && <p className="mt-2 text-[13px] text-slate">{d.cfg.pace_note}</p>}
       </header>
+
+      <Section title="Performance">
+        <PerfChart {...chartData(d)} />
+      </Section>
 
       <Section title="Limit radar">
         <LimitRadar
