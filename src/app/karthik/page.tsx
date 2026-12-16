@@ -84,7 +84,7 @@ export default async function KarthikPage() {
     <main className="mx-auto max-w-[1440px] px-10 pb-24">
       <AutoRefresh />
       <ViewNav active="/karthik" />
-      <header className="sticky top-0 z-10 -mx-10 border-b border-mist bg-porcelain/90 px-10 py-6 backdrop-blur-md">
+      <header className="z-10 md:sticky md:top-0 -mx-10 border-b border-mist bg-porcelain/90 px-10 py-6 backdrop-blur-md">
         <div className="flex flex-wrap items-end gap-x-10 gap-y-2">
           <div>
             <div className="text-[13px] text-slate">Portfolio value</div>
