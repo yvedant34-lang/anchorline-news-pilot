@@ -68,3 +68,7 @@ export async function loadDashboard() {
     byPurpose: [...byPurpose.entries()],
   };
 }
+
+export async function loadFamilies() {
+  return must(await db().from("families").select("id, name, share_pct, contact_first_name").order("share_pct", { ascending: false }), "reading families") as { id: number; name: string; share_pct: number; contact_first_name: string }[];
+}

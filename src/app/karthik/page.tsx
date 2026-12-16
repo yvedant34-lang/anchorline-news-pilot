@@ -1,5 +1,6 @@
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { loadDashboard } from "@/lib/dashboard";
+import { ViewNav } from "@/components/ViewNav";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +81,7 @@ export default async function KarthikPage() {
   return (
     <main className="mx-auto max-w-[1280px] px-6 pb-24">
       <AutoRefresh />
+      <ViewNav active="/karthik" />
       <header className="sticky top-0 z-10 -mx-6 border-b border-mist bg-porcelain/85 px-6 py-4 backdrop-blur-md">
         <div className="flex flex-wrap items-end gap-x-10 gap-y-2">
           <div>
