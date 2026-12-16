@@ -32,7 +32,8 @@ log(`Test account PA3CAJ7BN, equity $${acct.equity}. Graded account is not used.
 
 // 1. Wait for the entry window (9:45 am ET).
 for (;;) {
-  const clock = await A.getClock(c);
+  let clock: Awaited<ReturnType<typeof A.getClock>>;
+  try { clock = await A.getClock(c); } catch (e) { log(`Network error while waiting (${(e as Error).message}); retrying in 60 s.`); await sleep(60_000); continue; }
   if (clock.is_open && hhmm() >= RULE_DEFAULTS.entry_not_before_et) break;
   log(`Waiting for the market and the 9:45 am ET entry window (now ${hhmm()} ET, next open ${clock.next_open}).`);
   await sleep(clock.is_open ? 30_000 : 5 * 60_000);
