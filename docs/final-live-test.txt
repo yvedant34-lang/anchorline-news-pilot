@@ -1,0 +1,9 @@
+18:56:46 IST | job preflight | {"status":"ok","message":"Preflight: paper URL ok; cash-only (margin 1, no shorting true); equity $100000; Gemini ok; email ok; today 2026-12-16 is a trading day; market closed, next open 2026-12-16T09:30:00-05:00; DRY_RUN=false, TRADING_ENABLED=true.","counts":{}}
+18:56:48 IST | job inbox | {"status":"ok","message":"Inbox checked: 0 from Karthik, 0 other.","counts":{}}
+18:56:52 IST | job cycle | {"status":"ok","message":"Market closed.","counts":{}}
+18:56:52 IST | unauthenticated POST /api/jobs/cycle -> HTTP 401
+18:56:53 IST | test-account trade | +1.0s AAPL ask $342.55; BUY 14 @ limit $343.58 ($4810.12), extended hours
+18:56:53 IST | test-account trade | +3.0s FILLED 14 @ $328.2  order 865a7865-e4aa-44b3-84f1-be80176a4b68
+18:56:53 IST | test-account trade | +4.9s SOLD 14 @ $328.12; P&L $-1.12
+18:56:53 IST | test-account trade | +5.7s open positions on test account: 0
+18:56:59 IST | unit tests | Tests 54 passed (54)

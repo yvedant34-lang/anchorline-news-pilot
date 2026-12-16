@@ -43,3 +43,7 @@ No secret is in this repository or its history; all keys live in `.env.local` (g
 
 ## Run locally
 `npm install`, copy `.env.example` to `.env.local` and fill it, `npm run dev`. Tests: `npx vitest run`.
+
+## Demo
+- Video walkthrough with the final live test: [`docs/anchorline-demo.webm`](docs/anchorline-demo.webm)
+- Raw output of the final live test: [`docs/final-live-test.txt`](docs/final-live-test.txt)
