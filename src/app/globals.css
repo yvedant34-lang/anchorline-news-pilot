@@ -1,49 +1,52 @@
 @import "tailwindcss";
 
-/* Monochrome editorial system (DESIGN.md, monopo saigon): white paper, black type, grey annotations,
-   0px corners everywhere except 75px pills, no shadows, no UI colour. The only colour is the
-   iridescent liquid backdrop in the hero. Existing token names are kept so no component logic changes. */
+/* Auros system (DESIGN 12): an abyssal teal surface stack, white headings, silver body text,
+   lavender-phosphor statistics, one aurora-gradient action. No shadows; depth comes from the
+   surface stack (deep #011d1c, abyss #012624, kelp #003734). Radii are 16px and 6px only.
+   Existing token names are kept so no component logic changes. */
 @theme {
-  --color-porcelain: #ffffff;   /* canvas (Paper) */
-  --color-ink: #000000;         /* primary text (Obsidian) */
-  --color-slate: #6d6d6d;       /* muted helper text (Felt Gray) */
-  --color-silver: #181818;      /* long-form secondary text (Inkstone) */
-  --color-mist: #e4e4e4;        /* hairline separators and bar tracks */
-  --color-teal: #000000;        /* links and bars: monochrome */
-  --color-teal-wash: #f2f2f2;
-  --color-iris: #636363;        /* near-limit bars (Slate Pill) */
-  --color-verdant: #000000;
-  --color-bench: #9a9a9a;       /* benchmark (Ash Mist) */
-  /* No UI colour: gains and losses are told apart by arrow and sign, not hue. */
-  --color-gain: #000000;
-  --color-loss: #000000;
+  --color-porcelain: #012624;   /* canvas: Liquid Abyss */
+  --color-deep: #011d1c;        /* recessed: Liquid Deep */
+  --color-kelp: #003734;        /* raised card: Liquid Kelp */
+  --color-ink: #ffffff;         /* headings and nav: Platinum */
+  --color-silver: #edfffe;      /* emphasised body: Liquid Mist */
+  --color-slate: #bbc7c6;       /* body and secondary: Silver Mist */
+  --color-mist: rgba(255, 255, 255, 0.1); /* hairlines and bar tracks */
+  --color-teal: #00827c;        /* bars and links: bioluminescent teal */
+  --color-teal-wash: #003734;
+  --color-iris: #cbfffc;        /* near-limit bars: pale aqua */
+  --color-verdant: #00827c;
+  --color-bench: #707777;       /* benchmark: Slate Deep */
+  --color-phosphor: #fde9ff;    /* large statistics only */
+  /* Gains and losses stay inside the palette: aqua up, lavender down, always with an arrow and sign. */
+  --color-gain: #7ff5e9;
+  --color-loss: #fad1ff;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --ease-glide: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-html { background: var(--color-porcelain); color: var(--color-ink); font-weight: 400; }
-body { font-size: 16px; line-height: 1.58; }
-h1, h2, h3 { letter-spacing: 0; }
-h2 { font-size: clamp(40px, 6vw, 78px) !important; font-weight: 300 !important; line-height: 1.1; }
-h3 { font-size: 29px !important; font-weight: 400 !important; line-height: 1.19; }
-a { color: inherit; text-decoration: none; transition: opacity 0.8s var(--ease-glide); }
-a:hover { opacity: 0.55; }
-table a, p a, li a { border-bottom: 1px solid currentColor; }
-.num { font-variant-numeric: tabular-nums; }
-.label { font-size: 12px; font-weight: 400; line-height: 1.19; text-transform: uppercase; color: var(--color-slate); }
-.pill { display: inline-block; border: 1px solid #000; color: #000; background: transparent; border-radius: 75px; padding: 11px 33px; font-size: 16px; font-weight: 400; transition: letter-spacing 0.8s var(--ease-glide), border-color 0.8s var(--ease-glide); }
-.pill:hover { opacity: 1; letter-spacing: 0.04em; }
-.pill-dark { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
-.display { font-size: clamp(72px, 17vw, 225px); line-height: 0.76; font-weight: 400; letter-spacing: 0; }
-.whisper { font-size: clamp(44px, 6.5vw, 78px); line-height: 1.1; font-weight: 300; }
-summary::marker { color: var(--color-slate); }
+@layer base {
+html { background: var(--color-porcelain); color: var(--color-slate); font-weight: 400; -webkit-font-smoothing: antialiased; }
+body { font-size: 16px; line-height: 1.4; }
+h1, h2, h3 { color: #fff; font-weight: 500 !important; line-height: 1; }
+h2 { font-size: clamp(2.1rem, 3.4vw, 3rem) !important; letter-spacing: -0.04em; }
+h3 { font-size: 24px !important; line-height: 1.3; letter-spacing: -0.02em; }
+a { color: var(--color-slate); text-decoration: none; transition: color 0.3s ease; }
+a:hover { color: #fff; }
+table a, p a, li a { color: var(--color-silver); border-bottom: 1px solid rgba(237, 255, 254, 0.3); }
+}
 
-/* Iridescent hero backdrop: molten sage, amber and oxblood drifting like oil on water. */
-.iridescent { position: absolute; inset: 0; overflow: hidden; background: #000; }
-.iridescent::before, .iridescent::after { content: ""; position: absolute; inset: -30%; filter: blur(70px); opacity: 0.9; }
-.iridescent::before { background: radial-gradient(40% 45% at 30% 40%, rgb(160, 224, 171), transparent 70%), radial-gradient(35% 40% at 70% 55%, rgb(255, 172, 46), transparent 70%), radial-gradient(45% 50% at 55% 85%, rgb(165, 45, 37), transparent 70%); animation: drift 18s var(--ease-glide) infinite alternate; }
-.iridescent::after { background: radial-gradient(30% 35% at 75% 25%, rgb(165, 45, 37), transparent 70%), radial-gradient(30% 35% at 20% 75%, rgb(255, 172, 46), transparent 70%); mix-blend-mode: screen; animation: drift 24s var(--ease-glide) infinite alternate-reverse; }
-@keyframes drift { 0% { transform: translate(0, 0) rotate(0deg) scale(1); } 50% { transform: translate(6%, -4%) rotate(12deg) scale(1.1); } 100% { transform: translate(-5%, 5%) rotate(-10deg) scale(1.05); } }
-.spin { animation: spin 16s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .iridescent::before, .iridescent::after, .spin { animation: none; } }
+@layer components {
+.num { font-variant-numeric: tabular-nums; }
+.label { font-size: 12px; font-weight: 500; line-height: 1.4; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-slate); }
+.caption { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-slate); }
+.stat { font-size: clamp(48px, 5vw, 86px); font-weight: 500; line-height: 1; letter-spacing: -0.046em; color: var(--color-phosphor); font-variant-numeric: tabular-nums; }
+.whisper, .hero { font-size: clamp(2.5rem, 5.4vw, 4.8rem); font-weight: 500; line-height: 1; letter-spacing: -0.04em; color: #fff; }
+.card { background: var(--color-kelp); border-radius: 16px; padding: 36px; }
+.well { background: var(--color-deep); border-radius: 16px; }
+.cta { display: inline-block; background: linear-gradient(90deg, rgb(203, 255, 252) 0%, rgb(237, 255, 254) 26.25%, rgb(255, 253, 250) 47.57%, rgb(250, 209, 255) 88.96%); color: #222 !important; border-radius: 6px; padding: 18px 22px; font: 400 14px/1.43 Arial, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; border: 0; cursor: pointer; transition: filter 0.3s ease; }
+.cta:hover { filter: brightness(1.06); }
+.cta:disabled { opacity: 0.4; cursor: not-allowed; }
+.ghost { display: inline-block; border-radius: 6px; padding: 18px 22px; font: 400 14px/1.43 Arial, system-ui, sans-serif; text-transform: uppercase; letter-spacing: 0.04em; background: var(--color-kelp); color: #fff; border: 0; cursor: pointer; }
+.arrow { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: rgba(3, 81, 75, 0.5); color: #fff; flex: none; }
+summary::marker { color: var(--color-slate); }
+}

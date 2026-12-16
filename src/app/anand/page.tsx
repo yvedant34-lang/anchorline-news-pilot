@@ -30,7 +30,7 @@ export default async function AnandPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-[1078px] px-6 pb-32">
+    <main className="mx-auto max-w-[1440px] px-10 pb-32">
       <AutoRefresh />
       <ViewNav active="/anand" />
       <section className="pt-12">
@@ -38,7 +38,7 @@ export default async function AnandPage() {
         <h1 className="whisper mt-4">The pilot on one page.</h1>
         <div className="mt-16 grid gap-x-12 gap-y-14 md:grid-cols-3">
           {tiles.map(([k, v, s, cls]) => (
-            <div key={k}><p className="label">{k}</p><p className={`num mt-2 text-[54px] font-light leading-[1.15] ${cls ?? ""}`}>{v}</p><p className="text-[15px] text-silver">{s}</p></div>
+            <div key={k}><p className="label">{k}</p><p className={`stat mt-2 ${cls ?? ""}`}>{v}</p><p className="text-[15px] text-silver">{s}</p></div>
           ))}
         </div>
         <h2 className="mt-24">Risk limits in force</h2>

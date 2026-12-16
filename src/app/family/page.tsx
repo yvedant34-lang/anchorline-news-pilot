@@ -17,7 +17,7 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
   const open = d.trades.filter((t) => t.status === "open");
 
   return (
-    <main className="mx-auto max-w-[1078px] px-6 pb-32">
+    <main className="mx-auto max-w-[1440px] px-10 pb-32">
       <AutoRefresh />
       <ViewNav active="/family" />
       {!fam ? (
@@ -26,7 +26,7 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
           <p className="mt-6 max-w-[560px] text-[18px] text-silver">Choose a family to see its share of the pilot. The 14 families are fictional, as the case describes.</p>
           <div className="mt-16 grid gap-x-12 gap-y-8 md:grid-cols-3">
             {families.map((x) => (
-              <Link key={x.id} href={`/family?f=${x.id}`} className="block border-t border-ink pt-4">
+              <Link key={x.id} href={`/family?f=${x.id}`} className="card block !text-inherit">
                 <p className="label">{Number(x.share_pct)}% share</p>
                 <p className="mt-2 text-[29px]">{x.name}</p>
                 <p className="num text-[15px] text-silver">{usd((equity * Number(x.share_pct)) / 100)} today</p>
@@ -39,9 +39,9 @@ export default async function FamilyPage({ searchParams }: { searchParams: Promi
           <p className="label">Dear {fam.contact_first_name},</p>
           <h1 className="whisper mt-4">{fam.name}</h1>
           <div className="mt-16 grid gap-12 md:grid-cols-3">
-            <div><p className="label">Your share</p><p className="num mt-2 text-[54px] font-light leading-[1.15]">{usd((equity * Number(fam.share_pct)) / 100)}</p><p className="text-[15px] text-silver">{Number(fam.share_pct)}% of a {usd(equity)} pilot</p></div>
-            <div><p className="label">Since the pilot began</p><p className={`num mt-2 text-[54px] font-light leading-[1.15] ${ret >= 0 ? "text-gain" : "text-loss"}`}>{signed(ret)}</p><p className="text-[15px] text-silver">S&amp;P 500 over the same time {signed(d.spyPct)}</p></div>
-            <div><p className="label">Trades</p><p className="num mt-2 text-[54px] font-light leading-[1.15]">{closed.length}</p><p className="text-[15px] text-silver">completed, {open.length} held now</p></div>
+            <div><p className="label">Your share</p><p className="stat mt-2">{usd((equity * Number(fam.share_pct)) / 100)}</p><p className="text-[15px] text-silver">{Number(fam.share_pct)}% of a {usd(equity)} pilot</p></div>
+            <div><p className="label">Since the pilot began</p><p className={`stat mt-2 ${ret >= 0 ? "text-gain" : "text-loss"}`}>{signed(ret)}</p><p className="text-[15px] text-silver">S&amp;P 500 over the same time {signed(d.spyPct)}</p></div>
+            <div><p className="label">Trades</p><p className="stat mt-2">{closed.length}</p><p className="text-[15px] text-silver">completed, {open.length} held now</p></div>
           </div>
           <h2 className="mt-24">Why the money moved</h2>
           {d.trades.length === 0 ? (

@@ -1,6 +1,8 @@
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { loadDashboard } from "@/lib/dashboard";
 import { ViewNav } from "@/components/ViewNav";
+import { LimitRadar, type Axis } from "@/components/LimitRadar";
+import { RULE_BOUNDS, env as appEnv } from "@/config";
 
 export const dynamic = "force-dynamic";
 
@@ -25,9 +27,9 @@ const ist = (s: string | null | undefined) =>
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-24">
+    <section className="mt-[120px]">
       <h2>{title}</h2>
-      <div className="mt-3 rounded-none border border-mist p-6">{children}</div>
+      <div className="mt-8 card">{children}</div>
     </section>
   );
 }
@@ -79,14 +81,14 @@ export default async function KarthikPage() {
   const drawdown = Math.max(0, -ret);
 
   return (
-    <main className="mx-auto max-w-[1078px] px-6 pb-24">
+    <main className="mx-auto max-w-[1440px] px-10 pb-24">
       <AutoRefresh />
       <ViewNav active="/karthik" />
-      <header className="sticky top-0 z-10 -mx-6 border-b border-mist bg-porcelain/85 px-6 py-4 backdrop-blur-md">
+      <header className="sticky top-0 z-10 -mx-10 border-b border-mist bg-porcelain/90 px-10 py-6 backdrop-blur-md">
         <div className="flex flex-wrap items-end gap-x-10 gap-y-2">
           <div>
             <div className="text-[13px] text-slate">Portfolio value</div>
-            <div className="num text-[78px] font-light leading-[1.1]">{usd(equity)}</div>
+            <div className="stat">{usd(equity)}</div>
           </div>
           <div className="text-[15px]">
             <div className="text-[13px] text-slate">Since start</div>
@@ -119,6 +121,24 @@ export default async function KarthikPage() {
         {d.cfg.kill_switch && <p className="mt-2 text-[15px] text-loss">Kill switch is on: all positions were closed and trading has stopped.</p>}
         {d.cfg.pace_note && d.cfg.pace_stage > 0 && <p className="mt-2 text-[13px] text-slate">{d.cfg.pace_note}</p>}
       </header>
+
+      <Section title="Limit radar">
+        <LimitRadar
+          to={appEnv.mailAddress}
+          axes={([
+            ["max_position_pct", "Per stock", "%", 0.5, "Set the largest single position"],
+            ["cash_reserve_pct", "Cash floor", "%", 0.5, "Set the cash kept in reserve"],
+            ["sector_cap_pct", "Per sector", "%", 5, "Set the largest sector"],
+            ["stop_loss_pct", "Stop loss", "%", 0.5, "Set the stop loss"],
+            ["take_profit_pct", "Target", "%", 0.5, "Set the profit target"],
+            ["max_hold_days", "Hold days", "d", 1, "Set the longest hold in trading days"],
+            ["min_score", "Score bar", "", 1, "Set the minimum news score"],
+          ] as const).map(([k, label, unit, step, phrase]): Axis => {
+            const [lo, hi] = RULE_BOUNDS[k] ?? [0, 100];
+            return { key: k, label, unit, step, phrase, lo, hi: k === "cash_reserve_pct" ? 30 : hi, value: Number(r[k]) };
+          })}
+        />
+      </Section>
 
       <Section title="Guardrails">
         <Bar label="Largest position" value={largest} limit={r.max_position_pct} />
