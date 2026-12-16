@@ -1,17 +1,31 @@
 @import "tailwindcss";
 
+/* Dala-style dark system (DESIGN.md): pure black void, white type, one violet action colour,
+   amber for links and emphasis. Existing token names are kept so no component logic changes. */
 @theme {
-  --color-porcelain: #F3F6F8;
-  --color-ink: #0E1A26;
-  --color-slate: #526173;
-  --color-mist: #DCE3E9;
-  --color-teal: #0F766E;
-  --color-teal-wash: #CCEDE8;
-  --color-bench: #8A96A3;
-  --color-gain: #177A43;
-  --color-loss: #B3261E;
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-porcelain: #000000;   /* canvas (Void) */
+  --color-ink: #ffffff;         /* primary text (Bone White) */
+  --color-slate: #9a9a9a;       /* secondary text (Ash Gray) */
+  --color-silver: #bdbdbd;      /* tertiary text (Silver Mist) */
+  --color-mist: #1c1c1c;        /* hairline separators and bar tracks */
+  --color-teal: #ffb829;        /* links, emphasis, bars (Saffron Spark) */
+  --color-teal-wash: #2a2006;
+  --color-iris: #8052ff;        /* the single filled action colour (Electric Iris) */
+  --color-verdant: #15846e;
+  --color-bench: #9a9a9a;
+  /* Gains and losses must stay readable on black; DESIGN.md has no red/green, so these are added. */
+  --color-gain: #3ddc97;
+  --color-loss: #ff6b6b;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-html { background: var(--color-porcelain); color: var(--color-ink); }
+html { background: var(--color-porcelain); color: var(--color-ink); font-weight: 300; font-feature-settings: "ss01" on; }
+h1, h2, h3 { font-weight: 400 !important; letter-spacing: -0.04em; }
+h2 { font-size: 42px !important; line-height: 1.2; }
+h3 { font-size: 24px !important; letter-spacing: -0.02em; }
+a { color: var(--color-teal); }
 .num { font-variant-numeric: tabular-nums; }
+.label { font-size: 12px; font-weight: 600; letter-spacing: 0.025em; text-transform: uppercase; color: var(--color-teal); }
+.pill { display: inline-block; background: var(--color-iris); color: #fff; border-radius: 22.5px; padding: 14.4px 16px; font-size: 14px; font-weight: 600; letter-spacing: 0.025em; text-transform: uppercase; }
+.display { font-size: clamp(48px, 7vw, 78px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 400; }
+summary::marker { color: var(--color-slate); }

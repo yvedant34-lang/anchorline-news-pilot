@@ -40,7 +40,17 @@ async function preflight(ctx: JobContext): Promise<string> {
 
   const checks: string[] = [`paper URL ok`, `cash-only (margin ${config.max_margin_multiplier}, no shorting ${config.no_shorting})`, `equity $${Number(account.equity).toFixed(0)}`];
   try { await pingGemini(); checks.push("Gemini ok"); } catch (e) { ctx.note(`Gemini check failed: ${(e as Error).message}`); }
-  try { await verifySmtp(); checks.push("email ok"); } catch (e) { ctx.note(`Email check failed: ${(e as Error).message}`); }
+  try {
+    await verifySmtp();
+    checks.push("email ok");
+    // Brief's connection test: one email to Karthik the first time the mail login works.
+    const sent = must(await db().from("emails_out").select("id").eq("kind", "test").eq("status", "sent").limit(1), "checking test email") as { id: number }[];
+    if (!sent.length) {
+      const text = `The Anchorline news pilot is connected.\n\nAlpaca paper account: cash only, no short selling, equity $${Number(account.equity).toFixed(0)}.\nNews sources: SEC EDGAR filings and Alpaca news.\nDashboard: ${env.publicBaseUrl}/karthik\n\nReply to this address to change the pilot's conditions. Only emails from this address are acted on.`;
+      const r = await sendToKarthik({ kind: "test", subject: "Anchorline pilot: system connected", text, html: textToHtml(text) });
+      checks.push(`test email ${r.status}`);
+    }
+  } catch (e) { ctx.note(`Email check failed: ${(e as Error).message}`); }
   checks.push(tradingDay ? `today ${today} is a trading day` : `today ${today} is not a trading day; trading jobs will skip`);
   checks.push(`market ${clock.is_open ? "open" : "closed"}, next open ${clock.next_open}`);
   checks.push(`DRY_RUN=${env.dryRun}, TRADING_ENABLED=${env.tradingEnabled}`);

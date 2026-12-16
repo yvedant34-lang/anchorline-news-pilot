@@ -24,9 +24,9 @@ const ist = (s: string | null | undefined) =>
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-10">
-      <h2 className="text-[21px] font-semibold">{title}</h2>
-      <div className="mt-3 rounded-lg border border-mist bg-white p-4">{children}</div>
+    <section className="mt-24">
+      <h2>{title}</h2>
+      <div className="mt-3 rounded-3xl border border-mist p-6">{children}</div>
     </section>
   );
 }
@@ -46,7 +46,7 @@ function Bar({ label, value, limit, unit = "%" }: { label: string; value: number
         </span>
       </div>
       <div className="relative mt-1 h-2 rounded bg-mist">
-        <div className={`h-2 rounded ${value >= limit ? "bg-loss" : near ? "bg-amber-600" : "bg-teal"}`} style={{ width: `${pct}%` }} />
+        <div className={`h-2 rounded ${value >= limit ? "bg-loss" : near ? "bg-iris" : "bg-teal"}`} style={{ width: `${pct}%` }} />
         <div className="absolute top-[-3px] h-[14px] w-[2px] bg-ink" style={{ left: `${limitPos}%` }} title="limit" />
       </div>
     </div>
@@ -84,7 +84,7 @@ export default async function KarthikPage() {
         <div className="flex flex-wrap items-end gap-x-10 gap-y-2">
           <div>
             <div className="text-[13px] text-slate">Portfolio value</div>
-            <div className="num text-[40px] font-semibold leading-none">{usd(equity)}</div>
+            <div className="num text-[48px] leading-none tracking-[-0.04em]">{usd(equity)}</div>
           </div>
           <div className="text-[15px]">
             <div className="text-[13px] text-slate">Since start</div>
