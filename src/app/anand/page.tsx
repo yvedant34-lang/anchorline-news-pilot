@@ -30,19 +30,19 @@ export default async function AnandPage() {
   ];
 
   return (
-    <main className="mx-auto max-w-[1280px] px-6 pb-32">
+    <main className="mx-auto max-w-[1078px] px-6 pb-32">
       <AutoRefresh />
       <ViewNav active="/anand" />
       <section className="pt-12">
         <p className="label">For Mr Anand</p>
-        <h1 className="display mt-4">The pilot on one page.</h1>
+        <h1 className="whisper mt-4">The pilot on one page.</h1>
         <div className="mt-16 grid gap-x-12 gap-y-14 md:grid-cols-3">
           {tiles.map(([k, v, s, cls]) => (
-            <div key={k}><p className="label !text-slate">{k}</p><p className={`num mt-2 text-[48px] tracking-[-0.04em] ${cls ?? ""}`}>{v}</p><p className="text-[15px] font-extralight text-silver">{s}</p></div>
+            <div key={k}><p className="label">{k}</p><p className={`num mt-2 text-[54px] font-light leading-[1.15] ${cls ?? ""}`}>{v}</p><p className="text-[15px] text-silver">{s}</p></div>
           ))}
         </div>
         <h2 className="mt-24">Risk limits in force</h2>
-        <p className="mt-6 max-w-[760px] text-[18px] font-extralight text-silver">
+        <p className="mt-6 max-w-[760px] text-[18px] text-silver">
           Paper account only, no margin, no short selling. At most {r.max_position_pct}% in one stock, {r.sector_cap_pct}% in one sector, at least {r.cash_reserve_pct}% cash. Each trade has a {r.stop_loss_pct}% stop and a {r.take_profit_pct}% target and is sold within {r.max_hold_days} trading days. New buying pauses after a {r.daily_pause_pct}% loss in a day; everything is sold if the portfolio falls {r.kill_switch_pct}% below $100,000.{d.cfg.kill_switch ? " The kill switch has fired." : ""}
         </p>
         {(best || worst) && (
@@ -50,12 +50,12 @@ export default async function AnandPage() {
             <h2 className="mt-24">Best and worst</h2>
             <div className="mt-6 grid gap-12 md:grid-cols-2">
               {[["Best", best], ["Worst", worst]].map(([k, t]) => t && (
-                <div key={k as string}><p className="label !text-slate">{k as string}</p><p className="mt-2 text-[24px]">{(t as Record<string, any>).symbol} <span className={Number((t as Record<string, any>).pnl_pct) >= 0 ? "text-gain" : "text-loss"}>{signed(Number((t as Record<string, any>).pnl_pct))}</span></p><p className="text-[15px] font-extralight text-silver">{(t as Record<string, any>).reason}</p></div>
+                <div key={k as string}><p className="label">{k as string}</p><p className="mt-2 text-[24px]">{(t as Record<string, any>).symbol} <span className={Number((t as Record<string, any>).pnl_pct) >= 0 ? "text-gain" : "text-loss"}>{signed(Number((t as Record<string, any>).pnl_pct))}</span></p><p className="text-[15px] text-silver">{(t as Record<string, any>).reason}</p></div>
               ))}
             </div>
           </>
         )}
-        <p className="mt-16 text-[14px] font-extralight text-slate">Practice money on an Alpaca paper account. Updates every 30 seconds.</p>
+        <p className="mt-16 text-[14px] text-slate">Practice money on an Alpaca paper account. Updates every 30 seconds.</p>
       </section>
     </main>
   );

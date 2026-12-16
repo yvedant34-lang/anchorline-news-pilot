@@ -1,31 +1,49 @@
 @import "tailwindcss";
 
-/* Dala-style dark system (DESIGN.md): pure black void, white type, one violet action colour,
-   amber for links and emphasis. Existing token names are kept so no component logic changes. */
+/* Monochrome editorial system (DESIGN.md, monopo saigon): white paper, black type, grey annotations,
+   0px corners everywhere except 75px pills, no shadows, no UI colour. The only colour is the
+   iridescent liquid backdrop in the hero. Existing token names are kept so no component logic changes. */
 @theme {
-  --color-porcelain: #000000;   /* canvas (Void) */
-  --color-ink: #ffffff;         /* primary text (Bone White) */
-  --color-slate: #9a9a9a;       /* secondary text (Ash Gray) */
-  --color-silver: #bdbdbd;      /* tertiary text (Silver Mist) */
-  --color-mist: #1c1c1c;        /* hairline separators and bar tracks */
-  --color-teal: #ffb829;        /* links, emphasis, bars (Saffron Spark) */
-  --color-teal-wash: #2a2006;
-  --color-iris: #8052ff;        /* the single filled action colour (Electric Iris) */
-  --color-verdant: #15846e;
-  --color-bench: #9a9a9a;
-  /* Gains and losses must stay readable on black; DESIGN.md has no red/green, so these are added. */
-  --color-gain: #3ddc97;
-  --color-loss: #ff6b6b;
+  --color-porcelain: #ffffff;   /* canvas (Paper) */
+  --color-ink: #000000;         /* primary text (Obsidian) */
+  --color-slate: #6d6d6d;       /* muted helper text (Felt Gray) */
+  --color-silver: #181818;      /* long-form secondary text (Inkstone) */
+  --color-mist: #e4e4e4;        /* hairline separators and bar tracks */
+  --color-teal: #000000;        /* links and bars: monochrome */
+  --color-teal-wash: #f2f2f2;
+  --color-iris: #636363;        /* near-limit bars (Slate Pill) */
+  --color-verdant: #000000;
+  --color-bench: #9a9a9a;       /* benchmark (Ash Mist) */
+  /* No UI colour: gains and losses are told apart by arrow and sign, not hue. */
+  --color-gain: #000000;
+  --color-loss: #000000;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --ease-glide: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-html { background: var(--color-porcelain); color: var(--color-ink); font-weight: 300; font-feature-settings: "ss01" on; }
-h1, h2, h3 { font-weight: 400 !important; letter-spacing: -0.04em; }
-h2 { font-size: 42px !important; line-height: 1.2; }
-h3 { font-size: 24px !important; letter-spacing: -0.02em; }
-a { color: var(--color-teal); }
+html { background: var(--color-porcelain); color: var(--color-ink); font-weight: 400; }
+body { font-size: 16px; line-height: 1.58; }
+h1, h2, h3 { letter-spacing: 0; }
+h2 { font-size: clamp(40px, 6vw, 78px) !important; font-weight: 300 !important; line-height: 1.1; }
+h3 { font-size: 29px !important; font-weight: 400 !important; line-height: 1.19; }
+a { color: inherit; text-decoration: none; transition: opacity 0.8s var(--ease-glide); }
+a:hover { opacity: 0.55; }
+table a, p a, li a { border-bottom: 1px solid currentColor; }
 .num { font-variant-numeric: tabular-nums; }
-.label { font-size: 12px; font-weight: 600; letter-spacing: 0.025em; text-transform: uppercase; color: var(--color-teal); }
-.pill { display: inline-block; background: var(--color-iris); color: #fff; border-radius: 22.5px; padding: 14.4px 16px; font-size: 14px; font-weight: 600; letter-spacing: 0.025em; text-transform: uppercase; }
-.display { font-size: clamp(48px, 7vw, 78px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 400; }
+.label { font-size: 12px; font-weight: 400; line-height: 1.19; text-transform: uppercase; color: var(--color-slate); }
+.pill { display: inline-block; border: 1px solid #000; color: #000; background: transparent; border-radius: 75px; padding: 11px 33px; font-size: 16px; font-weight: 400; transition: letter-spacing 0.8s var(--ease-glide), border-color 0.8s var(--ease-glide); }
+.pill:hover { opacity: 1; letter-spacing: 0.04em; }
+.pill-dark { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+.display { font-size: clamp(72px, 17vw, 225px); line-height: 0.76; font-weight: 400; letter-spacing: 0; }
+.whisper { font-size: clamp(44px, 6.5vw, 78px); line-height: 1.1; font-weight: 300; }
 summary::marker { color: var(--color-slate); }
+
+/* Iridescent hero backdrop: molten sage, amber and oxblood drifting like oil on water. */
+.iridescent { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.iridescent::before, .iridescent::after { content: ""; position: absolute; inset: -30%; filter: blur(70px); opacity: 0.9; }
+.iridescent::before { background: radial-gradient(40% 45% at 30% 40%, rgb(160, 224, 171), transparent 70%), radial-gradient(35% 40% at 70% 55%, rgb(255, 172, 46), transparent 70%), radial-gradient(45% 50% at 55% 85%, rgb(165, 45, 37), transparent 70%); animation: drift 18s var(--ease-glide) infinite alternate; }
+.iridescent::after { background: radial-gradient(30% 35% at 75% 25%, rgb(165, 45, 37), transparent 70%), radial-gradient(30% 35% at 20% 75%, rgb(255, 172, 46), transparent 70%); mix-blend-mode: screen; animation: drift 24s var(--ease-glide) infinite alternate-reverse; }
+@keyframes drift { 0% { transform: translate(0, 0) rotate(0deg) scale(1); } 50% { transform: translate(6%, -4%) rotate(12deg) scale(1.1); } 100% { transform: translate(-5%, 5%) rotate(-10deg) scale(1.05); } }
+.spin { animation: spin 16s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .iridescent::before, .iridescent::after, .spin { animation: none; } }

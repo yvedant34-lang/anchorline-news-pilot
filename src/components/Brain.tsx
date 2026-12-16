@@ -3,7 +3,7 @@
 // with sparse ambient particles around it. Canvas only; no data, no network.
 import { useEffect, useRef } from "react";
 
-const COLORS = ["#8052ff", "#ffb829", "#15846e", "#d946ef", "#3b82f6", "#a78bfa", "#22d3ee"];
+const COLORS = ["#a0e0ab", "#ffac2e", "#a52d25", "#ffffff", "#d9f2dd", "#ffd08a"];
 
 type P = { x: number; y: number; hx: number; hy: number; r: number; a: number; s: number; c: string; amb: boolean; ph: number };
 
@@ -75,5 +75,5 @@ export function Brain() {
     window.addEventListener("resize", onResize);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", onResize); };
   }, []);
-  return <canvas ref={ref} aria-hidden="true" className="h-[420px] w-full md:h-[620px]" />;
+  return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 h-full w-full" />;
 }

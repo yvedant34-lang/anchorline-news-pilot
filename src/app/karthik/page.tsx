@@ -27,7 +27,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="mt-24">
       <h2>{title}</h2>
-      <div className="mt-3 rounded-3xl border border-mist p-6">{children}</div>
+      <div className="mt-3 rounded-none border border-mist p-6">{children}</div>
     </section>
   );
 }
@@ -79,14 +79,14 @@ export default async function KarthikPage() {
   const drawdown = Math.max(0, -ret);
 
   return (
-    <main className="mx-auto max-w-[1280px] px-6 pb-24">
+    <main className="mx-auto max-w-[1078px] px-6 pb-24">
       <AutoRefresh />
       <ViewNav active="/karthik" />
       <header className="sticky top-0 z-10 -mx-6 border-b border-mist bg-porcelain/85 px-6 py-4 backdrop-blur-md">
         <div className="flex flex-wrap items-end gap-x-10 gap-y-2">
           <div>
             <div className="text-[13px] text-slate">Portfolio value</div>
-            <div className="num text-[48px] leading-none tracking-[-0.04em]">{usd(equity)}</div>
+            <div className="num text-[78px] font-light leading-[1.1]">{usd(equity)}</div>
           </div>
           <div className="text-[15px]">
             <div className="text-[13px] text-slate">Since start</div>
