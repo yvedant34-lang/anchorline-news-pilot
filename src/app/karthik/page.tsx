@@ -2,7 +2,7 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { loadDashboard } from "@/lib/dashboard";
 import { ViewNav } from "@/components/ViewNav";
 import { LimitRadar, type Axis } from "@/components/LimitRadar";
-import { RULE_BOUNDS, env as appEnv } from "@/config";
+import { MAIL, RULE_BOUNDS, env as appEnv } from "@/config";
 
 export const dynamic = "force-dynamic";
 
@@ -254,6 +254,7 @@ export default async function KarthikPage() {
       </Section>
 
       <Section title="Email">
+        <p className="mb-6 text-[14px]">The pilot sends from <span className="text-white">{appEnv.mailAddress}</span> and acts only on mail from <span className="text-white">{MAIL.karthik}</span> that passes DKIM or SPF. It never emails anyone else.</p>
         <h3 className="text-[17px] font-medium">Received</h3>
         {d.emailsIn.length === 0 ? <p className="text-[15px] text-slate">Emails received after go-live appear here with what the system did.</p> : (
           <table className="w-full text-[15px]">
@@ -266,7 +267,7 @@ export default async function KarthikPage() {
         )}
         <h3 className="mt-4 text-[17px] font-medium">Sent</h3>
         <ul className="text-[15px]">
-          {d.emailsOut.map((e) => <li key={e.id} className="border-t border-mist py-1"><span className="text-[13px] text-slate">{ist(e.sent_at)}</span> {e.subject} <span className="text-slate">({e.kind}, {e.status})</span></li>)}
+          {d.emailsOut.map((e) => <li key={e.id} className="border-t border-mist py-1"><span className="text-[13px] text-slate">{ist(e.sent_at)}</span> {e.subject} <span className="text-slate">to {e.to_address} ({e.kind}, {e.status})</span></li>)}
         </ul>
       </Section>
 

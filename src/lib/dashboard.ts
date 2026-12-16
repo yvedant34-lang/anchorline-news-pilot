@@ -11,7 +11,7 @@ export async function loadDashboard() {
     db().from("candidates").select("id, symbol, event_type, score, confidence, decision, rejection_reason, headline, news_url, source_id, created_at, moved_pct").order("created_at", { ascending: false }).limit(80),
     db().from("runs").select("job, started_at, finished_at, status, message").order("started_at", { ascending: false }).limit(200),
     db().from("emails_in").select("id, received_at, from_address, subject, verified, verification, classification, pilot_related, action_taken, rules_version").order("received_at", { ascending: false }).limit(100),
-    db().from("emails_out").select("id, sent_at, kind, subject, status").order("sent_at", { ascending: false }).limit(100),
+    db().from("emails_out").select("id, sent_at, kind, to_address, subject, status").order("sent_at", { ascending: false }).limit(100),
     db().from("rules_versions").select("version, effective_from, source, quote, summary").order("version", { ascending: false }),
     db().from("sources").select("*").order("trust", { ascending: false }),
     db().from("event_priors").select("*").order("prior", { ascending: false }),
