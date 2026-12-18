@@ -4,6 +4,7 @@ import type { EmailExtraction } from "@/lib/gemini";
 import { looksLikeInjection, routineReason } from "@/lib/news/prefilter";
 import { emailAction } from "@/lib/mail/policy";
 import { applyChanges } from "@/lib/mail/rulechange";
+import { driftTrimQty, sizeEntry } from "@/lib/rules-math";
 import { isForwarded, subjectLooksPilotRelated, verifyKarthik } from "@/lib/mail/verify";
 
 const hdr = (from: string, ar: string | null, extra = "") =>
@@ -86,6 +87,20 @@ describe("applying a rule change", () => {
   it("future effective time", () => {
     const r = applyChanges(RULE_DEFAULTS, [{ field: "stop_loss_pct", new_value: 3, effective: "2026-12-17T14:30:00Z", quote: "from tomorrow's open" }], sectors, syms, now);
     expect(r.effectiveFrom).toBe("2026-12-17T14:30:00.000Z");
+  });
+  it("reads a start time without an offset as New York time", () => {
+    const at = (effective: string) => applyChanges(RULE_DEFAULTS, [{ field: "max_position_pct", new_value: 5, effective, quote: "q" }], sectors, syms, now).effectiveFrom;
+    expect(at("2026-12-21T09:30:00")).toBe("2026-12-21T14:30:00.000Z");
+    expect(at("2026-12-21")).toBe("2026-12-21T14:30:00.000Z");
+    expect(at("2026-12-21T09:30:00-05:00")).toBe("2026-12-21T14:30:00.000Z");
+    expect(at("2026-07-20T09:30:00")).toBe(now.toISOString()); // past dates apply now
+    expect(at("not a date")).toBe(now.toISOString());
+  });
+  it("a 5% cap trims existing holdings and limits new purchases", () => {
+    const { rules } = applyChanges(RULE_DEFAULTS, [{ field: "max_position_pct", new_value: 5, effective: "now", quote: "q" }], sectors, syms, now);
+    const trim = driftTrimQty(5480, 152.21, 100_000, rules);
+    expect(5480 - trim * 152.21).toBeLessThanOrEqual(5000);
+    expect(sizeEntry({ equity: 100_000, cash: 100_000, price: 100, sourceTrust: 1, existingValue: 0, rules, targetPct: 7 }).notional).toBeLessThanOrEqual(5000);
   });
   it("'other' requests are not applied automatically", () => {
     const r = applyChanges(RULE_DEFAULTS, [{ field: "other", new_value: "trade crypto", effective: "now", quote: "add bitcoin" }], sectors, syms, now);

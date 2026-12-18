@@ -190,7 +190,8 @@ async function closeDay(ctx: JobContext): Promise<string> {
 
 async function report(ctx: JobContext): Promise<string> {
   const today = etParts(new Date()).date;
-  if (today < PILOT.firstDay || today > PILOT.lastDay) return "Outside the pilot window.";
+  // No end date: on 18 Dec Karthik asked for the evening report to continue after the pilot week.
+  if (today < PILOT.firstDay) return "Outside the pilot window.";
   const r = await buildDailyReport();
   const sent = await sendToKarthik({ kind: "report", subject: r.subject, text: r.text, html: textToHtml(r.text) });
   ctx.count("emails_sent");

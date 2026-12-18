@@ -1,5 +1,6 @@
 // Turns the fields Gemini extracted from Karthik's email into a new rules version. Pure.
 import { RULE_BOUNDS, type Rules } from "@/config";
+import { etToDate } from "@/lib/time";
 
 export interface RequestedChange {
   field: string;
@@ -46,17 +47,33 @@ function list(v: unknown): string[] | null {
   return null;
 }
 
+/** A time without an offset is New York time; a bare date means that day's 9:30 am open. */
+export function parseEffective(v: string): Date | null {
+  const s = v.trim();
+  const m = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?)?$/.exec(s);
+  if (m) return etToDate(m[1], m[2] ?? "09:30");
+  const t = Date.parse(s);
+  return Number.isFinite(t) ? new Date(t) : null;
+}
+
+/** When the requested changes start: the latest future time asked for, otherwise now. */
+export function effectiveTime(changes: RequestedChange[], now: Date): Date {
+  let at = now;
+  for (const c of changes) {
+    if (!c.effective || c.effective === "now") continue;
+    const t = parseEffective(c.effective);
+    if (t && t > at) at = t;
+  }
+  return at;
+}
+
 export function applyChanges(current: Rules, changes: RequestedChange[], knownSectors: string[], knownSymbols: Set<string>, now: Date): ChangeResult {
   const rules: Rules = { ...current, excluded_sectors: [...current.excluded_sectors], excluded_symbols: [...current.excluded_symbols] };
   const applied: Applied[] = [];
   const refused: Refused[] = [];
-  let effectiveFrom = now.toISOString();
+  const effectiveFrom = effectiveTime(changes, now).toISOString();
 
   for (const c of changes) {
-    if (c.effective && c.effective !== "now") {
-      const t = Date.parse(c.effective);
-      if (Number.isFinite(t) && t > now.getTime()) effectiveFrom = new Date(t).toISOString();
-    }
     const f = c.field as keyof Rules;
 
     if (NUMERIC.includes(f)) {

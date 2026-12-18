@@ -22,6 +22,17 @@ export function etParts(d: Date): EtParts {
   return { date: `${p.year}-${p.month}-${p.day}`, hhmm: `${p.hour}:${p.minute}`, weekday: p.weekday };
 }
 
+/** The instant a New York wall-clock time stands for, whatever the server's own time zone. */
+export function etToDate(date: string, hhmm: string): Date | null {
+  for (const offset of ["-05:00", "-04:00"]) {
+    const d = new Date(`${date}T${hhmm}:00${offset}`);
+    if (Number.isNaN(d.getTime())) return null;
+    const p = etParts(d);
+    if (p.date === date && p.hhmm === hhmm) return d;
+  }
+  return null;
+}
+
 export function istString(d: Date): string {
   return d.toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",

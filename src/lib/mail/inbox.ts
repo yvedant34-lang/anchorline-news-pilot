@@ -5,16 +5,16 @@
 import "server-only";
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
-import { MAIL, env } from "@/config";
+import { MAIL, PILOT, env, type Rules } from "@/config";
 import { activeRules, db, must, universe } from "@/lib/db";
 import { answerQuestion, readKarthikEmail, type EmailExtraction } from "@/lib/gemini";
-import { applyChanges, fmtValue, ruleLabel, type ChangeResult } from "@/lib/mail/rulechange";
+import { applyChanges, effectiveTime, fmtValue, ruleLabel, type ChangeResult } from "@/lib/mail/rulechange";
 import { sendToKarthik, textToHtml } from "@/lib/mail/send";
 import { emailAction } from "@/lib/mail/policy";
 import { isForwarded, subjectLooksPilotRelated, verifyKarthik } from "@/lib/mail/verify";
 import { factSheet } from "@/lib/report";
 import type { JobContext } from "@/lib/runs";
-import { istString } from "@/lib/time";
+import { etParts, istString } from "@/lib/time";
 
 const NEXT_CYCLE_NOTE = "Open positions are brought into line at the next market cycle (every 5 minutes while the US market is open, 8:00 pm to 2:30 am IST).";
 
@@ -111,7 +111,10 @@ async function handleKarthik(rowId: number, subject: string, body: string, messa
 
   if (decision.action === "apply") {
     const knownSectors = [...new Set(universe.map((u) => u.sector))];
-    const result = applyChanges(rules, x.changes, knownSectors, new Set(universe.map((u) => u.symbol)), now);
+    const knownSymbols = new Set(universe.map((u) => u.symbol));
+    // Build on the rules that will be in force when the change starts, so a scheduled change is not lost.
+    const base = await activeRules(effectiveTime(x.changes, now));
+    const result = applyChanges(base.rules, x.changes, knownSectors, knownSymbols, now);
     let newVersion: number | null = null;
     if (result.applied.length) {
       newVersion = version + 1;
@@ -122,6 +125,17 @@ async function handleKarthik(rowId: number, subject: string, body: string, messa
         quote: result.applied.map((a) => a.quote).filter((q, i, arr) => arr.indexOf(q) === i).join(" / ").slice(0, 1000),
         summary: result.applied.map((a) => `${ruleLabel(a.field)}: ${fmtValue(a.from)} to ${fmtValue(a.to)}`).join("; "),
       }), "saving new rules version");
+      // Changes already scheduled for later are re-issued on top of this one; otherwise this newer version would replace them.
+      const later = must(await db().from("rules_versions").select("version, rules, effective_from, email_in_id, quote, summary").gt("effective_from", result.effectiveFrom).order("version", { ascending: false }), "reading scheduled rules") as {
+        version: number; rules: Rules; effective_from: string; email_in_id: number | null; quote: string | null; summary: string | null;
+      }[];
+      const newestPerStart = later.filter((r, i) => later.findIndex((o) => o.effective_from === r.effective_from) === i).reverse();
+      for (const [i, r] of newestPerStart.entries()) {
+        must(await db().from("rules_versions").insert({
+          version: newVersion + 1 + i, rules: applyChanges(r.rules, x.changes, knownSectors, knownSymbols, now).rules, effective_from: r.effective_from,
+          source: "email", email_in_id: r.email_in_id, quote: r.quote, summary: `${r.summary} (v${r.version} carried forward with the changes in v${newVersion})`,
+        }), "carrying scheduled rules forward");
+      }
       if (result.applied.some((a) => a.field === "report_time_ist")) {
         const [h, m] = result.rules.report_time_ist.split(":").map(Number);
         const utcMin = (h * 60 + m - 330 + 1440) % 1440;
@@ -129,8 +143,10 @@ async function handleKarthik(rowId: number, subject: string, body: string, messa
       }
       ctx.note(`Applied rules v${newVersion} from Karthik's email.`);
     }
-    const text = changeReply(x, result, newVersion) + hardLines;
-    await reply(text, result.applied.length ? "rule_change" : "refused", result.applied.length ? `Applied as rules v${newVersion}.` : "No change applied (see reply).", x, newVersion);
+    const earlier = messageId ? must(await db().from("emails_out").select("id").eq("in_reply_to", messageId).eq("kind", "reply").eq("status", "sent").limit(1), "checking earlier replies") as { id: number }[] : [];
+    const corrects = result.applied.length > 0 && earlier.length > 0;
+    const text = (corrects ? "Correction: please disregard our earlier reply to this email. It said nothing was changed, which was our mistake.\n\n" : "") + changeReply(x, result, newVersion, now) + hardLines;
+    await reply(text, result.applied.length ? "rule_change" : "refused", result.applied.length ? `Applied as rules v${newVersion}, from ${istString(new Date(result.effectiveFrom))} IST.${corrects ? " An earlier reply refused this by mistake; a correction was sent." : ""}` : "No change applied (see reply).", x, newVersion);
     return;
   }
 
@@ -143,13 +159,23 @@ async function handleKarthik(rowId: number, subject: string, body: string, messa
   await reply(`Received, thank you. Nothing in this email changes the pilot's conditions, so the rules stay at v${version}.${hardLines}`, "other", "Acknowledged; no change.", x);
 }
 
-function changeReply(x: EmailExtraction, r: ChangeResult, newVersion: number | null): string {
+export function changeReply(x: EmailExtraction, r: ChangeResult, newVersion: number | null, now: Date): string {
   const L: string[] = [];
   if (r.applied.length) {
-    const when = new Date(r.effectiveFrom).getTime() > Date.now() + 60_000 ? `from ${istString(new Date(r.effectiveFrom))} IST` : "from now";
-    L.push(`Understood. The following changes apply ${when} as rules v${newVersion}:`);
+    const start = new Date(r.effectiveFrom);
+    const future = start.getTime() > now.getTime() + 60_000;
+    const startEt = etParts(start);
+    const when = future ? `from ${startEt.weekday} ${startEt.date}, ${startEt.hhmm} ET (${istString(start)} IST)` : "from now";
+    L.push(`Received and understood. The following changes apply ${when} as rules v${newVersion}:`);
     for (const a of r.applied) L.push(`- ${ruleLabel(a.field)}: ${fmtValue(a.from)} to ${fmtValue(a.to)} (you wrote: "${a.quote}")`);
-    L.push("", `What happens to open positions: ${positionEffect(r)} ${NEXT_CYCLE_NOTE}`);
+    if (!future) {
+      L.push("", `What happens to open positions: ${positionEffect(r)} ${NEXT_CYCLE_NOTE}`);
+    } else {
+      L.push("", "Until then the current limits stay in force.");
+      const closesFirst = etParts(now).date <= PILOT.lastDay && startEt.date > PILOT.lastDay;
+      L.push("", `What happens to open positions: ${closesFirst ? "everything held now is due to be sold by 3:45 pm ET on Friday 18 December, before the change starts. " : ""}From the start time, ${positionEffect(r)} This is checked every 5 minutes while the US market is open.`);
+    }
+    L.push("", `The daily report continues at ${r.rules.report_time_ist} IST, Monday to Friday.`);
   }
   if (r.refused.length) {
     L.push("", "Not applied:");

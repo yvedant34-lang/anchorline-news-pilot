@@ -253,7 +253,7 @@ export default async function KarthikPage() {
         <p className="text-[15px]">Rules v{d.rules.version} in force since {ist(d.rules.effectiveFrom)}: new positions {r.target_position_pct}% (cap {r.max_position_pct}%), stop {r.stop_loss_pct}%, target {r.take_profit_pct}%, hold up to {r.max_hold_days} trading days, cash reserve {r.cash_reserve_pct}%, sector cap {r.sector_cap_pct}%, up to {r.max_positions} positions, minimum score {r.min_score}{r.excluded_sectors.length ? `, excluded sectors ${r.excluded_sectors.join(", ")}` : ""}{r.excluded_symbols.length ? `, excluded stocks ${r.excluded_symbols.join(", ")}` : ""}{r.trading_paused ? ", new buying paused" : ""}.</p>
         <ul className="mt-3 text-[15px]">
           {d.rulesHist.map((v) => (
-            <li key={v.version} className="border-t border-mist py-1">v{v.version}, {ist(v.effective_from)}: {v.summary}{v.quote ? <> (from Karthik&rsquo;s email: &ldquo;{v.quote}&rdquo;)</> : null}</li>
+            <li key={v.version} className="border-t border-mist py-1">v{v.version}, {new Date(v.effective_from) > new Date() ? "scheduled for " : ""}{ist(v.effective_from)}: {v.summary}{v.quote ? <> (from Karthik&rsquo;s email: &ldquo;{v.quote}&rdquo;)</> : null}</li>
           ))}
         </ul>
       </Section>
